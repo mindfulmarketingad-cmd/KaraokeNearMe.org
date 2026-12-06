@@ -15,7 +15,7 @@ export const site = {
   // Google AdSense publisher ID. Leave empty until the account is approved;
   // when set (e.g. "ca-pub-0000000000000000"), the AdSense script and an
   // ads.txt entry are activated automatically.
-  adsenseClientId: "",
+  adsenseClientId: "ca-pub-9332749804326149",
 };
 
 export const legalLinks = [
