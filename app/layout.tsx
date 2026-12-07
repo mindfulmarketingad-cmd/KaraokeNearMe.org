@@ -81,6 +81,9 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {site.adsenseClientId ? (
+          <meta name="google-adsense-account" content={site.adsenseClientId} />
+        ) : null}
+        {site.adsenseClientId ? (
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClientId}`}
