@@ -3,7 +3,7 @@
 export const site = {
   name: "Karaoke Near Me",
   domain: "karaokenearme.org",
-  url: "https://karaokenearme.org",
+  url: "https://www.karaokenearme.org",
   // Primary keyword and tagline used across metadata.
   tagline: "Local Karaoke Bars & Locations",
   description:
