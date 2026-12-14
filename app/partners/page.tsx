@@ -6,6 +6,7 @@ import {
   statesWithListings,
   sortByProminence,
 } from "@/lib/listings";
+import { venueFacetIds } from "@/lib/venueFilters";
 import ListingsBrowser, { SlimListing } from "@/components/ListingsBrowser";
 import { site } from "@/lib/site";
 
@@ -13,10 +14,10 @@ export const metadata: Metadata = {
   title: "Karaoke Listings | Local Karaoke Bars & Venues",
   description:
     "Browse our directory of karaoke bars and venues. Search by city or service and view ratings, hours, and locations for each spot.",
-  alternates: { canonical: "/listings/" },
+  alternates: { canonical: "/partners/" },
 };
 
-export default function ListingsHubPage() {
+export default function PartnersPage() {
   const items: SlimListing[] = [...listings].sort(sortByProminence).map((l) => ({
     slug: l.slug,
     name: l.name,
@@ -24,8 +25,13 @@ export default function ListingsHubPage() {
     city: l.city,
     citySlug: l.citySlug,
     state: l.state,
+    stateSlug: l.stateSlug,
+    stateCode: l.stateCode,
     rating: l.rating,
     reviews: l.reviews,
+    facets: venueFacetIds(l),
+    image: l.photoUrl ?? "/hero.jpg",
+    verified: l.verified,
   }));
 
   const states = statesWithListings();
@@ -39,7 +45,7 @@ export default function ListingsHubPage() {
       "@type": "ListItem",
       position: i + 1,
       name: l.name,
-      url: `${site.url}/listings/${l.slug}/`,
+      url: `${site.url}/partners/${l.slug}/`,
     })),
   };
 
@@ -55,7 +61,7 @@ export default function ListingsHubPage() {
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
-            Listings
+            Partners
           </nav>
           <h1>Karaoke Listings</h1>
           <p className="lead">
@@ -89,13 +95,34 @@ export default function ListingsHubPage() {
               <h2 style={{ marginTop: "3rem" }}>Browse by State</h2>
               <div className="chip-row" style={{ marginTop: "1.4rem" }}>
                 {states.map((s) => (
-                  <Link key={s.slug} href={`/states/${s.slug}/`} className="chip">
+                  <Link key={s.slug} href={`/find/karaoke-${s.slug}/`} className="chip">
                     {s.name} ({s.count})
                   </Link>
                 ))}
               </div>
             </>
           )}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="prose">
+            <h2>List Your Karaoke Venue</h2>
+            <p>
+              Own or manage a karaoke bar, lounge, or private-room venue? Get
+              listed in our directory so singers searching your area can find
+              you. A listing gives your venue a dedicated page with hours,
+              ratings, contact details, and a spot on our interactive karaoke
+              map.
+            </p>
+            <p>
+              To add or update your venue, email us at{" "}
+              <a href={`mailto:${site.email}`}>{site.email}</a> or reach out
+              through our <Link href="/contact/">contact page</Link> with your
+              venue name, address, and karaoke schedule.
+            </p>
+          </div>
         </div>
       </section>
     </>
