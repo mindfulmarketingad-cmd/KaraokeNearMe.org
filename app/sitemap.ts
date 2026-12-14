@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { states } from "@/lib/states";
-import { findPages, listings, services } from "@/lib/listings";
+import { findableCities, findPages, listings, services, stateFindPages } from "@/lib/listings";
 import { posts } from "@/lib/blog";
 import { site } from "@/lib/site";
 
@@ -36,12 +35,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: r.priority,
   }));
 
-  // State pages now live at /find/karaoke-[state]/.
-  const stateEntries: MetadataRoute.Sitemap = states.map((s) => ({
-    url: `${site.url}/find/karaoke-${s.slug}/`,
+  // Canonical state pages are /find/karaoke-{state}/. /states/{state}/ redirects there.
+  const stateEntries: MetadataRoute.Sitemap = stateFindPages().map((s) => ({
+    url: `${site.url}/find/${s.findSlug}/`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
+  }));
+
+  const cityEntries: MetadataRoute.Sitemap = findableCities().map((c) => ({
+    url: `${site.url}/${c.stateSlug}/${c.citySlug}/`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.7,
   }));
 
   const listingEntries: MetadataRoute.Sitemap = listings.map((l) => ({
@@ -75,6 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticEntries,
     ...stateEntries,
+    ...cityEntries,
     ...listingEntries,
     ...serviceEntries,
     ...findEntries,

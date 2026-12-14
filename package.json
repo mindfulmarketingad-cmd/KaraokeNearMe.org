@@ -5,6 +5,7 @@
   "description": "Karaoke Near Me - a directory of local karaoke bars and locations across the United States.",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/build-redirect-data.mjs && node scripts/check-reviews.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

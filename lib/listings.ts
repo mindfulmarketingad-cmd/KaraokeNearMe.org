@@ -20,6 +20,8 @@ export interface Listing {
   lat: number | null;
   lng: number | null;
   rating: number | null;
+  // Public rating count only. Do not store Google review text, author names,
+  // or fabricated testimonials on a listing.
   reviews: number | null;
   verified: boolean;
   priceRange: string | null;
@@ -51,6 +53,31 @@ export interface Service {
 
 export const listings = listingsData as unknown as Listing[];
 export const services = servicesData as unknown as Service[];
+
+// City and /find/ pages are indexable only when the city has at least this
+// many venues. Thinner cities redirect to the state page and stay out of the sitemap.
+export const MIN_INDEXABLE_CITY_VENUES = 3;
+
+const cityCountCache = new Map<string, number>();
+let cityCountsReady = false;
+
+function ensureCityCounts(): Map<string, number> {
+  if (cityCountsReady) return cityCountCache;
+  for (const l of listings) {
+    const key = `${l.stateSlug}/${l.citySlug}`;
+    cityCountCache.set(key, (cityCountCache.get(key) ?? 0) + 1);
+  }
+  cityCountsReady = true;
+  return cityCountCache;
+}
+
+export function cityVenueCount(stateSlug: string, citySlug: string): number {
+  return ensureCityCounts().get(`${stateSlug}/${citySlug}`) ?? 0;
+}
+
+export function isIndexableCity(stateSlug: string, citySlug: string): boolean {
+  return cityVenueCount(stateSlug, citySlug) >= MIN_INDEXABLE_CITY_VENUES;
+}
 
 export function getListing(slug: string): Listing | undefined {
   return listings.find((l) => l.slug === slug);
@@ -103,6 +130,10 @@ export function cityFindHref(
   stateSlug: string,
   stateCode: string | null
 ): string {
+  // Thin cities have no indexable /find/ page. Send the link to the state page.
+  if (!isIndexableCity(stateSlug, citySlug)) {
+    return `/find/karaoke-${stateSlug}/`;
+  }
   const stateAbbr = (stateCode ?? stateSlug.slice(0, 2)).toLowerCase();
   return `/find/karaoke-${citySlug}-${stateAbbr}/`;
 }
@@ -134,6 +165,7 @@ function buildCityGroups(
   const map = new Map<string, CityGroup>();
   for (const l of listings) {
     if (!filter(l)) continue;
+    if (!isIndexableCity(l.stateSlug, l.citySlug)) continue;
     const key = `${l.citySlug}|${l.stateSlug}`;
     const existing = map.get(key);
     if (existing) {
@@ -523,7 +555,19 @@ export function citiesForState(stateSlug: string): { slug: string; name: string;
     e.count += 1;
     map.set(l.citySlug, e);
   }
-  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return [...map.values()]
+    .filter((c) => c.count >= MIN_INDEXABLE_CITY_VENUES)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export function listingsForCity(stateSlug: string, citySlug: string): Listing[] {
+  return listings
+    .filter((l) => l.stateSlug === stateSlug && l.citySlug === citySlug)
+    .sort(sortByProminence);
+}
+
+export function findPagesForCity(stateSlug: string, citySlug: string): FindPage[] {
+  return findPages().filter((p) => p.stateSlug === stateSlug && p.citySlug === citySlug);
 }
 
 // --- formatting / link helpers ---

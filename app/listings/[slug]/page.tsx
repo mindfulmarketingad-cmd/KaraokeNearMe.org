@@ -1,11 +1,8 @@
-import { redirect } from "next/navigation";
-import { listings } from "@/lib/listings";
+import { permanentRedirect, notFound } from "next/navigation";
+import { legacyRedirect } from "@/lib/legacyRedirects";
 
-// Venue pages moved from /listings/[slug]/ to /partners/[slug]/. This keeps
-// old links and any indexed search results working instead of 404ing.
-export function generateStaticParams() {
-  return listings.map((l) => ({ slug: l.slug }));
-}
+// Venue pages moved from /listings/[slug]/ to /partners/[slug]/.
+export const dynamic = "force-dynamic";
 
 export default async function LegacyListingRedirect({
   params,
@@ -13,5 +10,7 @@ export default async function LegacyListingRedirect({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  redirect(`/partners/${slug}/`);
+  const destination = legacyRedirect(`/listings/${slug}/`);
+  if (destination) permanentRedirect(destination);
+  notFound();
 }

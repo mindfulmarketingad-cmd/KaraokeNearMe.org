@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { states } from "@/lib/states";
 
 // State pages are now "Karaoke in [State]" search-map pages under /find/.
@@ -13,5 +13,5 @@ export default async function StateRedirect({
   params: Promise<{ state: string }>;
 }) {
   const { state } = await params;
-  redirect(`/find/karaoke-${state}/`);
+  permanentRedirect(`/find/karaoke-${state}/`);
 }

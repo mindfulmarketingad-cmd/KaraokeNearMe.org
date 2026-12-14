@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { statesWithListings } from "@/lib/listings";
 
 // The statewide map now lives at /find/karaoke-[state]/. Keep old
@@ -13,5 +13,5 @@ export default async function StateMapRedirect({
   params: Promise<{ state: string }>;
 }) {
   const { state } = await params;
-  redirect(`/find/karaoke-${state}/`);
+  permanentRedirect(`/find/karaoke-${state}/`);
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { legacyRedirect, unmatchedFindRedirect } from "@/lib/legacyRedirects";
 import {
   findPages,
   findPageListings,
@@ -190,10 +191,14 @@ export default async function FindCityPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const destination = legacyRedirect(`/find/${slug}/`);
+  if (destination) permanentRedirect(destination);
   const page = getFindPage(slug);
   if (!page) {
     const statePage = getStateFindPage(slug);
     if (statePage) return <StateFindView statePage={statePage} />;
+    const fallback = unmatchedFindRedirect(slug);
+    if (fallback) permanentRedirect(fallback);
     notFound();
   }
 
@@ -342,7 +347,6 @@ function StateFindView({ statePage }: { statePage: StateFindPage }) {
   const stateInfo = getStateBySlug(statePage.stateSlug);
   const stateListings = listingsByState(statePage.stateSlug).sort(sortByProminence);
   const cities = citiesForState(statePage.stateSlug);
-  const abbr = (statePage.stateCode ?? "").toLowerCase();
 
   const mapItems: HomeMapListing[] = stateListings
     .filter((l) => l.lat != null && l.lng != null)
@@ -479,11 +483,12 @@ function StateFindView({ statePage }: { statePage: StateFindPage }) {
           {cities.length > 0 && (
             <>
               <h2>Karaoke by City in {statePage.state}</h2>
+              <p className="muted">Cities with at least three venues in the directory.</p>
               <div className="grid grid-3" style={{ marginTop: "1.4rem" }}>
                 {cities.map((c) => (
                   <Link
                     key={c.slug}
-                    href={`/find/karaoke-${c.slug}-${abbr}/`}
+                    href={`/${statePage.stateSlug}/${c.slug}/`}
                     className="listing-card"
                   >
                     <span className="listing-card-name">{c.name}</span>

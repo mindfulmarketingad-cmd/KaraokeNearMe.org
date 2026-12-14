@@ -1,8 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Produce a fully static site (HTML/CSS/JS) that can be hosted anywhere.
-  output: "export",
-  // Static export cannot use the on-demand Image Optimization API.
+  // Server build so middleware can send real HTTP 301s for legacy URLs.
+  // A static export cannot run middleware or look up a venue slug at request time.
+  // Remote venue photos are used as-is; the image optimizer is not required.
   images: {
     unoptimized: true,
   },
